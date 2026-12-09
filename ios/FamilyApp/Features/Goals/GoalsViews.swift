@@ -115,6 +115,7 @@ struct GoalDetailView: View {
                 }
             }
             Section("goals.history") {
+                if model.entries(for: goal).isEmpty { Text("goals.history.empty").foregroundStyle(.secondary) }
                 ForEach(model.entries(for: goal)) { entry in
                     HStack {
                         Text(entry.recordedOn.formatted(locale: locale))
@@ -141,7 +142,7 @@ struct AddGoalView: View {
     @State private var deadline = Calendar.current.date(byAdding: .month, value: 6, to: Date()) ?? Date()
     @State private var isPrivate = false
     @State private var action = AsyncAction()
-    @State private var invalid: LocalizedStringKey?
+    @State private var invalid: String?
 
     var body: some View {
         NavigationStack {
@@ -168,7 +169,7 @@ struct AddGoalView: View {
                     DatePicker("goals.deadline", selection: $deadline, in: Date()..., displayedComponents: .date)
                 }
                 Toggle("goals.private", isOn: $isPrivate)
-                if let invalid { Text(invalid).foregroundStyle(.red) }
+                if let invalid { ValidationMessage(invalid) }
             }
             .navigationTitle("goals.add")
             .navigationBarTitleDisplayMode(.inline)

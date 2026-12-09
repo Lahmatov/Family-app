@@ -102,7 +102,7 @@ final class ConfigurationTests: XCTestCase {
             let description: String
         }
         XCTAssertEqual(mapError(ServerError(description: "code 42501 permission denied for table secrets")), .forbidden)
-        XCTAssertEqual(mapError(ServerError(description: "P0002 invitation not found")), .notFound)
+        XCTAssertEqual(mapError(ServerError(description: "PT404 invitation not found")), .notFound)
         XCTAssertEqual(mapError(URLError(.notConnectedToInternet)), .network)
         XCTAssertEqual(mapError(ServerError(description: "internal stack trace ...")), .unknown)
     }

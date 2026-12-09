@@ -48,7 +48,7 @@ select tests.set_id('inv', (select id from public.family_invitations where famil
 select tests.login(tests.id('eve'));
 select throws_ok(
   $$ select public.accept_invitation(tests.id('inv')) $$,
-  'P0002', null, 'invitation for another email cannot be accepted'
+  'PT404', null, 'invitation for another email cannot be accepted'
 );
 
 select tests.login(tests.id('anna'), 'aal1');
@@ -93,7 +93,7 @@ select throws_ok(
 select tests.login(tests.id('eve'));
 select throws_ok(
   $$ select public.approve_request(tests.id('req')) $$,
-  'P0002', null, 'admin of another family cannot approve'
+  'PT404', null, 'admin of another family cannot approve'
 );
 
 select tests.login(tests.id('anna'), 'aal1');

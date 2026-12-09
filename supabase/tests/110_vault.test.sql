@@ -61,7 +61,7 @@ select is((select count(*)::int from public.vault_keys where id = tests.id('bkey
 -- ---- sharing -----------------------------------------------------------------------
 select tests.login(tests.id('carol'));
 select throws_ok($$ select public.vault_share_key(tests.id('fkey'), tests.id('carol'), decode(repeat('cd', 94), 'hex')) $$,
-  'P0002', null, 'someone without the key cannot hand it out');
+  'PT404', null, 'someone without the key cannot hand it out');
 select tests.login(tests.id('alice'));
 select throws_ok($$ select public.vault_share_key(tests.id('fkey'), tests.id('teen'), decode(repeat('cd', 94), 'hex')) $$,
   '42501', null, 'the key cannot be shared with a child');
@@ -76,7 +76,7 @@ select is((select count(*)::int from public.vault_key_wraps where key_id = tests
 select tests.login(tests.id('alice'));
 select is((select count(*)::int from public.vault_key_holders(tests.id('fkey'))), 2, 'a holder can list the holders (alice and bob)');
 select tests.login(tests.id('carol'));
-select throws_ok($$ select * from public.vault_key_holders(tests.id('fkey')) $$, 'P0002', null, 'a non-holder cannot list holders');
+select throws_ok($$ select * from public.vault_key_holders(tests.id('fkey')) $$, 'PT404', null, 'a non-holder cannot list holders');
 select tests.login(tests.id('bob'));
 select is((select count(*)::int from public.vault_key_holders(tests.id('bkey'))), 1, 'a personal key has exactly one holder');
 

@@ -23,6 +23,9 @@ struct ListingImportView: View {
                         .frame(maxWidth: .infinity)
                         .background(.bar)
                 }
+                .onChange(of: nothingFound) { _, found in
+                    if found { AccessibilityNotification.Announcement(String(localized: "listings.import.empty")).post() }
+                }
                 .navigationTitle("listings.import.title")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {

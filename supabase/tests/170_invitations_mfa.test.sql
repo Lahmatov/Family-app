@@ -16,13 +16,13 @@ select tests.login(tests.id('nina'), 'aal1');
 select throws_ok($$ select public.decline_invitation(tests.id('inv')) $$, '28000', null, 'declining requires MFA');
 
 select tests.login(tests.id('eve'));
-select throws_ok($$ select public.decline_invitation(tests.id('inv')) $$, 'P0002', null,
+select throws_ok($$ select public.decline_invitation(tests.id('inv')) $$, 'PT404', null,
   'someone else cannot decline the invitation');
 
 select tests.login(tests.id('nina'));
 select lives_ok($$ select public.decline_invitation(tests.id('inv')) $$, 'invitee declines with MFA');
 select is((select count(*)::int from public.family_invitations), 0, 'declined invitation is no longer offered');
-select throws_ok($$ select public.decline_invitation(tests.id('inv')) $$, 'P0002', null, 'cannot decline twice');
+select throws_ok($$ select public.decline_invitation(tests.id('inv')) $$, 'PT404', null, 'cannot decline twice');
 
 select * from finish();
 rollback;

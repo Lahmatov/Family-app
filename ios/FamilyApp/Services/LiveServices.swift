@@ -54,7 +54,7 @@ func mapError(_ error: Error) -> AppError {
     }
     let text = String(describing: error)
     if text.contains("42501") { return .forbidden }
-    if text.contains("P0002") { return .notFound }
+    if text.contains("PT404") { return .notFound }
     if text.contains("23505") { return .conflict }
     return .unknown
 }

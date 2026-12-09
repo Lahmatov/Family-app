@@ -191,7 +191,7 @@ private struct AddTripView: View {
                 DatePicker("trips.starts", selection: $start, displayedComponents: .date)
                 DatePicker("trips.ends", selection: $end, in: start..., displayedComponents: .date)
                 TextField("trips.budget.field", text: $budget).keyboardType(.decimalPad).accessibilityIdentifier("tripBudgetField")
-                if invalid { Text("trips.invalid").foregroundStyle(.red) }
+                if invalid { ValidationMessage("trips.invalid") }
             }
             .navigationTitle("trips.add")
             .navigationBarTitleDisplayMode(.inline)
@@ -248,7 +248,7 @@ private struct AddTripItemView: View {
                 }
                 TextField("trips.item.cost", text: $cost).keyboardType(.decimalPad).accessibilityIdentifier("tripItemCostField")
                 TextField("trips.item.link", text: $link).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-                if invalid { Text("trips.item.invalid").foregroundStyle(.red) }
+                if invalid { ValidationMessage("trips.item.invalid") }
             }
             .navigationTitle("trips.item.add")
             .navigationBarTitleDisplayMode(.inline)

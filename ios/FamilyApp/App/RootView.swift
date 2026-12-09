@@ -77,6 +77,19 @@ extension View {
     }
 }
 
+/// A form's validation error: shown in red and spoken by VoiceOver when it appears or changes,
+/// since a person who cannot see the form would otherwise not notice why nothing happened.
+struct ValidationMessage: View {
+    let key: String
+    init(_ key: String) { self.key = key }
+
+    var body: some View {
+        Text(LocalizedStringKey(key))
+            .foregroundStyle(.red)
+            .task(id: key) { AccessibilityNotification.Announcement(String(localized: String.LocalizationValue(key))).post() }
+    }
+}
+
 /// An irreversible delete waiting for the person to confirm it.
 struct PendingDelete {
     let name: String

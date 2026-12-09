@@ -161,7 +161,7 @@ struct AddLoanView: View {
     @State private var firstPayment = Calendar.current.date(byAdding: .month, value: 1, to: Date()) ?? Date()
     @State private var type = LoanType.annuity
     @State private var action = AsyncAction()
-    @State private var invalid: LocalizedStringKey?
+    @State private var invalid: String?
 
     var body: some View {
         NavigationStack {
@@ -176,7 +176,7 @@ struct AddLoanView: View {
                     Text("loans.type.annuity").tag(LoanType.annuity)
                     Text("loans.type.differentiated").tag(LoanType.differentiated)
                 }
-                if let invalid { Text(invalid).foregroundStyle(.red) }
+                if let invalid { ValidationMessage(invalid) }
             }
             .navigationTitle("loans.add")
             .navigationBarTitleDisplayMode(.inline)
@@ -232,7 +232,7 @@ struct AddExtraView: View {
                     Text("loans.strategy.payment").tag(ExtraStrategy.reducePayment)
                 }
                 .pickerStyle(.inline)
-                if invalid { Text("loans.invalid").foregroundStyle(.red) }
+                if invalid { ValidationMessage("loans.invalid") }
             }
             .navigationTitle("loans.extra.add")
             .navigationBarTitleDisplayMode(.inline)
@@ -268,7 +268,7 @@ struct AddRateChangeView: View {
             Form {
                 TextField("loans.rate.field", text: $rate).keyboardType(.decimalPad)
                 DatePicker("loans.rate.from", selection: $from, displayedComponents: .date)
-                if invalid { Text("loans.invalid").foregroundStyle(.red) }
+                if invalid { ValidationMessage("loans.invalid") }
             }
             .navigationTitle("loans.rate.add")
             .navigationBarTitleDisplayMode(.inline)

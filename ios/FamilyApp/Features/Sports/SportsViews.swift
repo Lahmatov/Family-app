@@ -144,7 +144,7 @@ private struct AddSportView: View {
             Picker("sports.duration", selection: $duration) {
                 ForEach([30, 45, 60, 75, 90, 120, 180, 240], id: \.self) { Text("sports.minutes \($0)").tag($0) }
             }
-            if invalid { Text("sports.invalid").foregroundStyle(.red) }
+            if invalid { ValidationMessage("sports.invalid") }
         }
         .navigationTitle("sports.add")
         .navigationBarTitleDisplayMode(.inline)

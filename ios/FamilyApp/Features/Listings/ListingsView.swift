@@ -213,7 +213,7 @@ struct AddListingView: View {
     @State private var rooms = ""
     @State private var address = ""
     @State private var action = AsyncAction()
-    @State private var invalid: LocalizedStringKey?
+    @State private var invalid: String?
     @State private var importTarget: ImportTarget?
     @State private var imported = false
     /// Exact coordinates from the page; used only while the address is the one the page gave.
@@ -243,7 +243,7 @@ struct AddListingView: View {
                         Text("listings.address.footer")
                     }
                 }
-                if let invalid { Section { Text(invalid).foregroundStyle(.red) } }
+                if let invalid { Section { ValidationMessage(invalid) } }
             }
             .navigationTitle("listings.add")
             .navigationBarTitleDisplayMode(.inline)
