@@ -2,7 +2,8 @@ import SwiftUI
 
 @main
 struct FamilyApp: App {
-    @State private var model: AppModel
+    /// `nil` when the build has no valid backend settings.
+    @State private var model: AppModel?
     @State private var lock: AppLock
     @Environment(\.scenePhase) private var scenePhase
 
@@ -14,34 +15,21 @@ struct FamilyApp: App {
             let defaults = UserDefaults(suiteName: "ui-testing")!
             defaults.removePersistentDomain(forName: "ui-testing")
             defaults.set(false, forKey: "appLockEnabled")
-            _model = State(initialValue: AppModel(services: services, defaults: defaults))
+            _model = State(initialValue: services.map { AppModel(services: $0, defaults: defaults) })
             _lock = State(initialValue: AppLock(defaults: defaults))
         } else {
-            _model = State(initialValue: AppModel(services: services))
+            _model = State(initialValue: services.map { AppModel(services: $0) })
             _lock = State(initialValue: AppLock())
         }
     }
 
     var body: some Scene {
         WindowGroup {
-            ZStack {
-                RootView()
-                if lock.isLocked && model.phase != .signedOut {
-                    LockView(lock: lock)
-                        .transition(.opacity)
-                }
-                if lock.isObscured {
-                    PrivacyShield()
-                }
-            }
-            .environment(model)
-            .environment(lock)
-            .task { await model.refresh() }
-            .onOpenURL { url in
-                Task {
-                    try? await model.services.auth.handleDeepLink(url)
-                    await model.refresh()
-                }
+            if let model {
+                content(model)
+            } else {
+                ContentUnavailableView("error.title", systemImage: "exclamationmark.triangle",
+                                       description: Text("error.configuration"))
             }
         }
         .onChange(of: scenePhase) { _, phase in
@@ -50,6 +38,28 @@ struct FamilyApp: App {
             case .inactive: lock.willResignActive()
             case .active: Task { await lock.didBecomeActive() }
             @unknown default: break
+            }
+        }
+    }
+
+    private func content(_ model: AppModel) -> some View {
+        ZStack {
+            RootView()
+            if lock.isLocked && model.phase != .signedOut {
+                LockView(lock: lock)
+                    .transition(.opacity)
+            }
+            if lock.isObscured {
+                PrivacyShield()
+            }
+        }
+        .environment(model)
+        .environment(lock)
+        .task { await model.refresh() }
+        .onOpenURL { url in
+            Task {
+                try? await model.services.auth.handleDeepLink(url)
+                await model.refresh()
             }
         }
     }

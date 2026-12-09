@@ -4,7 +4,7 @@ import Observation
 
 @MainActor
 @Observable
-final class ChildrenModel {
+final class ChildrenModel: ReportsErrors {
     private(set) var children: [Child] = []
     private(set) var isLoading = false
     var error: AppError?
@@ -48,15 +48,11 @@ final class ChildrenModel {
     func detail(for child: Child) -> ChildDetailModel {
         ChildDetailModel(child: child, familyId: family.id, service: service, today: today)
     }
-
-    private func perform(_ operation: () async throws -> Void) async {
-        do { try await operation() } catch let appError as AppError { error = appError } catch { self.error = .unknown }
-    }
 }
 
 @MainActor
 @Observable
-final class ChildDetailModel {
+final class ChildDetailModel: ReportsErrors {
     private(set) var vaccinations: [ChildVaccination] = []
     private(set) var measurements: [Measurement] = []
     private(set) var illnesses: [Illness] = []
@@ -107,9 +103,5 @@ final class ChildDetailModel {
     func addIllness(title: String, startedOn: LocalDate) async throws {
         try await service.addIllness(familyId: familyId, childId: child.id, title: title, startedOn: startedOn)
         await load()
-    }
-
-    private func perform(_ operation: () async throws -> Void) async {
-        do { try await operation() } catch let appError as AppError { error = appError } catch { self.error = .unknown }
     }
 }

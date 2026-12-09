@@ -33,7 +33,7 @@ struct TripItem: Codable, Hashable, Sendable, Identifiable {
     var isDone: Bool
     var link: String?
 
-    var line: TripLine { TripLine(kind: kind, day: day, costMinor: costMinor, isDone: isDone) }
+    var line: TripLine { TripLine(costMinor: costMinor, isDone: isDone) }
 
     enum CodingKeys: String, CodingKey {
         case id, kind, title, day, link

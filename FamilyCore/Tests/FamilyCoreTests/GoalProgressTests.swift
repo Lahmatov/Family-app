@@ -6,6 +6,12 @@ final class GoalProgressTests: XCTestCase {
     private func date(_ s: String) -> LocalDate { LocalDate(s)! }
     private func dec(_ s: String) -> Decimal { Decimal(string: s)! }
 
+    func testDefaultUnits() {
+        XCTAssertEqual(GoalKind.savings.defaultUnit(currency: .eur), "EUR")
+        XCTAssertEqual(GoalKind.weight.defaultUnit(currency: .eur), "kg")
+        XCTAssertEqual(GoalKind.other.defaultUnit(currency: .eur), "")
+    }
+
     func testSavingsOnTrack() {
         let spec = GoalSpec(start: 0, target: 3000, startsOn: date("2026-01-01"), deadline: date("2026-12-31"))
         let status = GoalProgress.evaluate(spec, readings: [GoalReading(value: 1600, on: date("2026-06-30"))],

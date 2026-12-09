@@ -19,7 +19,7 @@ struct AgendaDay: Identifiable, Equatable {
 
 @MainActor
 @Observable
-final class SportsModel {
+final class SportsModel: ReportsErrors {
     private(set) var sports: [ChildSport] = []
     private(set) var children: [Child] = []
     private(set) var isLoading = false
@@ -79,9 +79,5 @@ final class SportsModel {
             try await service.delete(sport)
             sports.removeAll { $0.id == sport.id }
         }
-    }
-
-    private func perform(_ operation: () async throws -> Void) async {
-        do { try await operation() } catch let appError as AppError { error = appError } catch { self.error = .unknown }
     }
 }

@@ -4,7 +4,7 @@ import Observation
 
 @MainActor
 @Observable
-final class ListingsModel {
+final class ListingsModel: ReportsErrors {
     private(set) var listings: [Listing] = []
     private(set) var criteria: [Criterion] = []
     private(set) var answers: [ListingAnswer] = []
@@ -97,9 +97,5 @@ final class ListingsModel {
 
     func addComment(_ listing: Listing, body: String) async throws {
         try await service.addComment(familyId: family.id, listingId: listing.id, body: body)
-    }
-
-    private func perform(_ operation: () async throws -> Void) async {
-        do { try await operation() } catch let appError as AppError { error = appError } catch { self.error = .unknown }
     }
 }

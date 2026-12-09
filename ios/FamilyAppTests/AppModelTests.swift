@@ -74,18 +74,6 @@ final class AppModelTests: XCTestCase {
         XCTAssertNil(model.userId)
         XCTAssertTrue(model.memberships.isEmpty)
     }
-
-    func testMisconfiguredBackendFailsClosed() async {
-        let model = AppModel(services: .misconfigured, defaults: defaults)
-        await model.refresh()
-        XCTAssertEqual(model.phase, .signedOut)
-        do {
-            try await model.services.auth.signIn(email: "a@b.c", password: "x")
-            XCTFail("must not sign in")
-        } catch {
-            XCTAssertEqual(error as? AppError, .invalidConfiguration)
-        }
-    }
 }
 
 @MainActor

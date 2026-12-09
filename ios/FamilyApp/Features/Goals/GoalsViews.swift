@@ -150,7 +150,7 @@ struct AddGoalView: View {
                 }
                 .pickerStyle(.segmented)
                 .onChange(of: kind) { _, newKind in
-                    unit = Self.defaultUnit(newKind, currency: model.family.baseCurrency)
+                    unit = newKind.defaultUnit(currency: model.family.baseCurrency)
                     if newKind == .other { start = "0"; target = "100"; if unit.isEmpty { unit = "%" } }
                 }
                 TextField("goals.title", text: $title).accessibilityIdentifier("goalTitleField")
@@ -177,15 +177,7 @@ struct AddGoalView: View {
                 }
             }
             .errorAlert(action)
-            .onAppear { unit = Self.defaultUnit(kind, currency: model.family.baseCurrency) }
-        }
-    }
-
-    static func defaultUnit(_ kind: GoalKind, currency: CurrencyCode) -> String {
-        switch kind {
-        case .savings: currency.rawValue
-        case .weight: "kg"
-        case .other: ""
+            .onAppear { unit = kind.defaultUnit(currency: model.family.baseCurrency) }
         }
     }
 

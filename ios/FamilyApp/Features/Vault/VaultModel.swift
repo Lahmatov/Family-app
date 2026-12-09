@@ -7,7 +7,7 @@ import Observation
 /// and the server only ever sees ciphertext (see docs/08-vault.md).
 @MainActor
 @Observable
-final class VaultModel {
+final class VaultModel: ReportsErrors {
     enum Phase: Equatable { case loading, needsSetup, needsRestore, ready }
 
     struct Document: Identifiable, Equatable {
@@ -253,10 +253,6 @@ final class VaultModel {
 
     private func sealed(_ row: VaultItemRow, ciphertext: Data) -> SealedVaultItem {
         SealedVaultItem(encryptedMetadata: row.encryptedMeta, wrappedItemKey: row.wrappedItemKey, ciphertext: ciphertext)
-    }
-
-    private func perform(_ operation: () async throws -> Void) async {
-        do { try await operation() } catch let appError as AppError { error = appError } catch { self.error = .unknown }
     }
 }
 

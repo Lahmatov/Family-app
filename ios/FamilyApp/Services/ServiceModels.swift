@@ -103,3 +103,20 @@ enum AppError: LocalizedError, Equatable {
         }
     }
 }
+
+extension AppError {
+    /// Services already map their failures; anything else is shown as the generic error.
+    init(_ error: any Error) { self = error as? AppError ?? .unknown }
+}
+
+/// A screen model whose failures surface through its `error` alert.
+@MainActor
+protocol ReportsErrors: AnyObject {
+    var error: AppError? { get set }
+}
+
+extension ReportsErrors {
+    func perform(_ operation: () async throws -> Void) async {
+        do { try await operation() } catch { self.error = AppError(error) }
+    }
+}

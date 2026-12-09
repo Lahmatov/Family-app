@@ -13,7 +13,6 @@ public struct ListingDraft: Equatable, Sendable {
     public var address: String?
     public var latitude: Double?
     public var longitude: Double?
-    public var imageURL: URL?
 
     public init() {}
 
@@ -39,7 +38,7 @@ public enum ListingPageParser {
         let nodes = jsonLDNodes(html)
 
         applyJSONLD(nodes, to: &draft)
-        applyMeta(meta, html: html, nodes: nodes, to: &draft)
+        applyMeta(meta, html: html, to: &draft)
         applyText(meta: meta, nodes: nodes, to: &draft)
         draft.title = String(draft.title.prefix(200))
         return draft
@@ -117,7 +116,6 @@ public enum ListingPageParser {
                     draft.longitude = lng
                 }
             }
-            if draft.imageURL == nil, let image = node["image"], isListing { draft.imageURL = imageURL(from: image) }
         }
     }
 
@@ -126,13 +124,6 @@ public enum ListingPageParser {
         guard let dictionary = value as? [String: Any] else { return nil }
         let parts = ["streetAddress", "addressLocality", "addressRegion"].compactMap { string(dictionary[$0]) }.filter { !$0.isEmpty }
         return parts.isEmpty ? nil : decode(parts.joined(separator: ", "))
-    }
-
-    private static func imageURL(from value: Any) -> URL? {
-        let text = string(value) ?? (value as? [Any])?.compactMap { string($0) }.first
-            ?? ((value as? [String: Any]).flatMap { string($0["url"]) })
-        guard let text, let url = URL(string: decode(text)), url.scheme == "https" else { return nil }
-        return url
     }
 
     // MARK: Meta tags
@@ -157,7 +148,7 @@ public enum ListingPageParser {
             .map { decode($0).trimmingCharacters(in: .whitespacesAndNewlines) }
     }
 
-    private static func applyMeta(_ meta: [String: String], html: String, nodes: [[String: Any]], to draft: inout ListingDraft) {
+    private static func applyMeta(_ meta: [String: String], html: String, to draft: inout ListingDraft) {
         // The page title says more than the structured name ("Apartamento T3 para venda" is on every Imovirtual ad).
         if let heading = meta["og:title"] ?? pageTitle(html), !heading.isEmpty {
             draft.title = stripSiteName(heading, siteName: meta["og:site_name"])
@@ -177,7 +168,6 @@ public enum ListingPageParser {
             }
             if let pair, validCoordinate(pair.0, pair.1) { (draft.latitude, draft.longitude) = pair }
         }
-        if draft.imageURL == nil, let image = meta["og:image"], let url = URL(string: image), url.scheme == "https" { draft.imageURL = url }
     }
 
     /// "… • www.imovirtual.com" or "… - CASA SAPO - Portal Nacional de Imobiliário": the site name is not part of the title.
@@ -237,10 +227,7 @@ public enum ListingPageParser {
     }
 
     private static func minor(_ euros: Decimal) -> Int64? {
-        var scaled = euros * 100
-        var rounded = Decimal()
-        NSDecimalRound(&rounded, &scaled, 0, .plain)
-        let value = NSDecimalNumber(decimal: rounded).int64Value
+        let value = (euros * 100).roundedMinor
         return value > 0 && value < 100_000_000_000 ? value : nil
     }
 

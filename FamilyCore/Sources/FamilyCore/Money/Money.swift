@@ -105,29 +105,25 @@ public struct Money: Hashable, Sendable {
         return Money(minorUnits: sum, currency: currency)
     }
 
-    public func subtracting(_ other: Money) throws -> Money {
-        guard currency == other.currency else { throw ArithmeticError.currencyMismatch }
-        let (diff, overflow) = minorUnits.subtractingReportingOverflow(other.minorUnits)
-        guard !overflow else { throw ArithmeticError.overflow }
-        return Money(minorUnits: diff, currency: currency)
-    }
-
     /// Localised representation, e.g. "12,50 €" for pt-PT / ru, "€12.50" for en.
     public func formatted(locale: Locale = .current) -> String {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .currency
-        formatter.locale = locale
-        formatter.currencyCode = currency.rawValue
-        formatter.minimumFractionDigits = currency.minorUnitExponent
-        formatter.maximumFractionDigits = currency.minorUnitExponent
-        return formatter.string(from: decimalValue as NSDecimalNumber) ?? "\(decimalValue) \(currency)"
+        decimalValue.formatted(.currency(code: currency.rawValue).locale(locale)
+            .precision(.fractionLength(currency.minorUnitExponent)))
     }
 
-    static func pow10(_ n: Int) -> Decimal {
-        var result = Decimal(1)
-        for _ in 0..<max(0, n) { result *= 10 }
+    static func pow10(_ n: Int) -> Decimal { Decimal(sign: .plus, exponent: max(0, n), significand: 1) }
+}
+
+extension Decimal {
+    /// Whole number, half away from zero: the rounding of Postgres `round()`.
+    var rounded: Decimal {
+        var value = self, result = Decimal()
+        NSDecimalRound(&result, &value, 0, .plain)
         return result
     }
+
+    /// `rounded` as minor units; only for values already known to fit in Int64.
+    var roundedMinor: Int64 { NSDecimalNumber(decimal: rounded).int64Value }
 }
 
 extension Money: Comparable {

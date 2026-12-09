@@ -72,7 +72,6 @@ final class MoneyParsingTests: XCTestCase {
         let a = Money(minorUnits: 150, currency: .eur)
         let b = Money(minorUnits: 50, currency: .eur)
         XCTAssertEqual(try a.adding(b).minorUnits, 200)
-        XCTAssertEqual(try a.subtracting(b).minorUnits, 100)
         XCTAssertThrowsError(try a.adding(Money(minorUnits: 1, currency: .usd))) { error in
             XCTAssertEqual(error as? Money.ArithmeticError, .currencyMismatch)
         }

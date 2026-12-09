@@ -28,3 +28,7 @@ signing_keys.json
 supabase/.branches
 supabase/.temp
 FamilyCore/Package.resolved
+
+# Python
+__pycache__/
+*.pyc

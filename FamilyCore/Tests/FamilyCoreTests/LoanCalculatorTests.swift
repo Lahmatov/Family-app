@@ -16,7 +16,6 @@ final class LoanCalculatorTests: XCTestCase {
         XCTAssertEqual(rows.last?.balanceAfter, 0, file: file, line: line)
         XCTAssertTrue(rows.allSatisfy { $0.balanceAfter >= 0 && $0.interest >= 0 && $0.payment == $0.principal + $0.interest },
                       file: file, line: line)
-        XCTAssertEqual(schedule.totalPaid - schedule.totalInterest, principal, file: file, line: line)
     }
 
     func testAnnuityMatchesTheClosedForm() {

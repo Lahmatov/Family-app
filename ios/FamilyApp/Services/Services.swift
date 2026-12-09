@@ -53,33 +53,30 @@ struct Services: Sendable {
     let vault: any VaultServicing
     let vaultIdentities: any VaultIdentityStoring
 
-    static func make(arguments: [String] = ProcessInfo.processInfo.arguments) -> Services {
+    /// `nil` when Info.plist has no valid Supabase settings: the app then shows a configuration error and nothing else.
+    static func make(arguments: [String] = ProcessInfo.processInfo.arguments) -> Services? {
         #if DEBUG
         if arguments.contains("-ui-testing") {
             return .inMemory(startSignedIn: arguments.contains("-signed-in"))
         }
         #endif
-        do {
-            let client = try SupabaseClientFactory.make()
-            return Services(
-                auth: LiveAuthService(client: client),
-                family: LiveFamilyService(client: client),
-                budget: LiveBudgetService(client: client),
-                listings: LiveListingService(client: client),
-                children: LiveChildService(client: client),
-                goals: LiveGoalService(client: client),
-                notes: LiveNoteService(client: client),
-                loans: LiveLoanService(client: client),
-                trips: LiveTripService(client: client),
-                privacy: LivePrivacyService(client: client),
-                sports: LiveSportService(client: client),
-                tasks: LiveTaskService(client: client),
-                vault: LiveVaultService(client: client),
-                vaultIdentities: KeychainVaultIdentityStore()
-            )
-        } catch {
-            return .misconfigured
-        }
+        guard let client = try? SupabaseClientFactory.make() else { return nil }
+        return Services(
+            auth: LiveAuthService(client: client),
+            family: LiveFamilyService(client: client),
+            budget: LiveBudgetService(client: client),
+            listings: LiveListingService(client: client),
+            children: LiveChildService(client: client),
+            goals: LiveGoalService(client: client),
+            notes: LiveNoteService(client: client),
+            loans: LiveLoanService(client: client),
+            trips: LiveTripService(client: client),
+            privacy: LivePrivacyService(client: client),
+            sports: LiveSportService(client: client),
+            tasks: LiveTaskService(client: client),
+            vault: LiveVaultService(client: client),
+            vaultIdentities: KeychainVaultIdentityStore()
+        )
     }
 
     #if DEBUG
@@ -101,15 +98,6 @@ struct Services: Sendable {
                         vaultIdentities: InMemoryIdentityStore())
     }
     #endif
-
-    /// Used when Info.plist has no valid Supabase settings: every call fails clearly.
-    static let misconfigured = Services(auth: MisconfiguredService(), family: MisconfiguredService(),
-                                        budget: MisconfiguredService(), listings: MisconfiguredService(),
-                                        children: MisconfiguredService(), goals: MisconfiguredService(),
-                                        notes: MisconfiguredService(), loans: MisconfiguredService(),
-                                        trips: MisconfiguredService(), privacy: MisconfiguredService(),
-                                        sports: MisconfiguredService(), tasks: MisconfiguredService(),
-                                        vault: MisconfiguredVault(), vaultIdentities: MisconfiguredVault())
 }
 
 protocol ListingServicing: Sendable {

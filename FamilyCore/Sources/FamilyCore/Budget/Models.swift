@@ -24,25 +24,6 @@ public struct Family: Codable, Hashable, Sendable, Identifiable {
     }
 }
 
-/// Row of `public.family_members`.
-public struct FamilyMember: Codable, Hashable, Sendable {
-    public let familyId: UUID
-    public let userId: UUID
-    public let role: MemberRole
-
-    public init(familyId: UUID, userId: UUID, role: MemberRole) {
-        self.familyId = familyId
-        self.userId = userId
-        self.role = role
-    }
-
-    enum CodingKeys: String, CodingKey {
-        case familyId = "family_id"
-        case userId = "user_id"
-        case role
-    }
-}
-
 /// Row of `public.categories`.
 public struct Category: Codable, Hashable, Sendable, Identifiable {
     public let id: UUID

@@ -4,7 +4,7 @@ import Observation
 
 @MainActor
 @Observable
-final class TripsModel {
+final class TripsModel: ReportsErrors {
     private(set) var trips: [Trip] = []
     private(set) var items: [TripItem] = []
     private(set) var isLoading = false
@@ -81,10 +81,6 @@ final class TripsModel {
             try await service.delete(item)
             items.removeAll { $0.id == item.id }
         }
-    }
-
-    private func perform(_ operation: () async throws -> Void) async {
-        do { try await operation() } catch let appError as AppError { error = appError } catch { self.error = .unknown }
     }
 }
 

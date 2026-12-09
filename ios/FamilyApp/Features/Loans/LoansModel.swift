@@ -17,7 +17,7 @@ struct NoReminders: ReminderScheduling {
 
 @MainActor
 @Observable
-final class LoansModel {
+final class LoansModel: ReportsErrors {
     private(set) var loans: [Loan] = []
     private(set) var overviews: [LoanOverview] = []
     private(set) var isLoading = false
@@ -106,9 +106,5 @@ final class LoansModel {
                 status: LoanCalculator.status(schedule, paid: paidNumbers(loan), today: now),
                 interestSaved: loanExtras.isEmpty ? 0 : LoanCalculator.interestSaved(loan.terms, rateChanges: loanRates, extras: loanExtras))
         }
-    }
-
-    private func perform(_ operation: () async throws -> Void) async {
-        do { try await operation() } catch let appError as AppError { error = appError } catch { self.error = .unknown }
     }
 }

@@ -25,28 +25,16 @@ public enum MemberRole: String, Codable, Sendable, CaseIterable, Comparable {
 /// What a role may do. The database (RLS) is the source of truth; this only
 /// drives the UI so users are not offered actions that would be refused.
 public enum Capability: Sendable, CaseIterable {
-    case viewFamily
     case viewFinance
     case addTransactions
-    case editOthersTransactions
-    case manageCategories
     case manageBudgets
-    case requestCriticalActions
-    case approveCriticalActions
-    case viewAuditLog
-    case renameFamily
 }
 
 public extension MemberRole {
     func can(_ capability: Capability) -> Bool {
         switch capability {
-        case .viewFamily:
-            return isAtLeast(.guest)
-        case .viewFinance, .addTransactions, .manageCategories:
-            return isAtLeast(.adult)
-        case .editOthersTransactions, .manageBudgets, .requestCriticalActions,
-             .approveCriticalActions, .viewAuditLog, .renameFamily:
-            return self == .admin
+        case .viewFinance, .addTransactions: isAtLeast(.adult)
+        case .manageBudgets: self == .admin
         }
     }
 }

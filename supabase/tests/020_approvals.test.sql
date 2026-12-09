@@ -1,6 +1,6 @@
 -- Four-eyes approvals for critical actions; invitations bound to email.
 begin;
-select plan(27);
+select plan(28);
 
 select tests.set_id('alice', tests.create_user('alice@example.com'));  -- admin
 select tests.set_id('anna',  tests.create_user('anna@example.com'));   -- second admin (added later)
@@ -52,13 +52,14 @@ select throws_ok(
 );
 
 select tests.login(tests.id('anna'), 'aal1');
-select is((select count(*)::int from public.family_invitations), 1, 'invitee sees own pending invitation');
+select is((select count(*)::int from public.family_invitations), 0, 'invitation stays hidden until the second factor');
 select throws_ok(
   $$ select public.accept_invitation(tests.id('inv')) $$,
   '28000', null, 'accepting requires MFA'
 );
 
 select tests.login(tests.id('anna'));
+select is((select count(*)::int from public.family_invitations), 1, 'invitee sees own pending invitation');
 select is(public.accept_invitation(tests.id('inv')), tests.id('fam'), 'invitee accepts and joins');
 select is(
   (select role::text from public.family_members where family_id = tests.id('fam') and user_id = tests.id('anna')),

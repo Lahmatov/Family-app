@@ -40,10 +40,7 @@ public struct ListingSummary: Hashable, Sendable, Identifiable {
     /// Price per square metre in minor units, rounded half up.
     public var pricePerM2Minor: Int64? {
         guard let priceMinor, let areaM2, areaM2 > 0 else { return nil }
-        var value = Decimal(priceMinor) / areaM2
-        var rounded = Decimal()
-        NSDecimalRound(&rounded, &value, 0, .plain)
-        return NSDecimalNumber(decimal: rounded).int64Value
+        return (Decimal(priceMinor) / areaM2).roundedMinor
     }
 }
 

@@ -6,23 +6,22 @@ final class TripPlannerTests: XCTestCase {
 
     func testSummaryAgainstBudget() {
         let lines = [
-            TripLine(kind: .stay, day: date("2027-07-10"), costMinor: 90_000, isDone: true),
-            TripLine(kind: .transport, day: nil, costMinor: 40_050, isDone: true),
-            TripLine(kind: .activity, day: date("2027-07-12"), costMinor: 25_000, isDone: false),
-            TripLine(kind: .todo, day: nil, costMinor: 0, isDone: false),
+            TripLine(costMinor: 90_000, isDone: true),
+            TripLine(costMinor: 40_050, isDone: true),
+            TripLine(costMinor: 25_000, isDone: false),
+            TripLine(costMinor: 0, isDone: false),
         ]
         let summary = TripPlanner.summary(budgetMinor: 150_000, lines: lines)
         XCTAssertEqual(summary.plannedMinor, 155_050)
         XCTAssertEqual(summary.doneMinor, 130_050)
         XCTAssertEqual(summary.remainingMinor, -5_050)
         XCTAssertTrue(summary.overBudget)
-        XCTAssertEqual(summary.undatedMinor, 40_050)
         XCTAssertEqual(summary.doneCount, 2)
         XCTAssertEqual(summary.totalCount, 4)
     }
 
     func testExactlyOnBudgetIsNotOver() {
-        let summary = TripPlanner.summary(budgetMinor: 100, lines: [TripLine(kind: .stay, day: nil, costMinor: 100, isDone: false)])
+        let summary = TripPlanner.summary(budgetMinor: 100, lines: [TripLine(costMinor: 100, isDone: false)])
         XCTAssertFalse(summary.overBudget)
         XCTAssertEqual(summary.remainingMinor, 0)
     }

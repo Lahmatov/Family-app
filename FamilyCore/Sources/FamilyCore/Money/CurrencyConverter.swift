@@ -23,9 +23,7 @@ public enum CurrencyConverter {
             value /= Money.pow10(-shift)
         }
 
-        var rounded = Decimal()
-        NSDecimalRound(&rounded, &value, 0, .plain)
-
+        let rounded = value.rounded
         guard rounded <= Decimal(Int64.max) else { throw ConversionError.overflow }
         let minor = NSDecimalNumber(decimal: rounded).int64Value
         guard minor > 0 || money.minorUnits == 0 else { throw ConversionError.resultTooSmall }

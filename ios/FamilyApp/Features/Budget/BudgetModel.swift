@@ -5,7 +5,7 @@ import Observation
 /// State of the budget screen for one family and month.
 @MainActor
 @Observable
-final class BudgetModel {
+final class BudgetModel: ReportsErrors {
     private(set) var month: YearMonth
     private(set) var categories: [FamilyCore.Category] = []
     private(set) var transactions: [Transaction] = []
@@ -62,15 +62,11 @@ final class BudgetModel {
         guard role.can(.viewFinance) else { return }
         isLoading = true
         defer { isLoading = false }
-        do {
+        await perform {
             async let categoriesRequest = service.categories(familyId: family.id)
             async let transactionsRequest = service.transactions(familyId: family.id, month: month)
             async let budgetsRequest = service.budgets(familyId: family.id)
             (categories, transactions, budgets) = try await (categoriesRequest, transactionsRequest, budgetsRequest)
-        } catch let appError as AppError {
-            error = appError
-        } catch {
-            self.error = .unknown
         }
     }
 
@@ -80,13 +76,9 @@ final class BudgetModel {
     }
 
     func delete(_ transaction: Transaction) async {
-        do {
+        await perform {
             try await service.deleteTransaction(transaction)
             transactions.removeAll { $0.id == transaction.id }
-        } catch let appError as AppError {
-            error = appError
-        } catch {
-            self.error = .unknown
         }
     }
 

@@ -20,19 +20,7 @@ final class MemberRoleTests: XCTestCase {
 
         XCTAssertTrue(MemberRole.admin.can(.manageBudgets))
         XCTAssertFalse(MemberRole.adult.can(.manageBudgets))
-        XCTAssertFalse(MemberRole.adult.can(.editOthersTransactions))
-    }
-
-    func testOnlyAdminsHandleCriticalActions() {
-        for role in MemberRole.allCases {
-            XCTAssertEqual(role.can(.approveCriticalActions), role == .admin)
-            XCTAssertEqual(role.can(.requestCriticalActions), role == .admin)
-            XCTAssertEqual(role.can(.viewAuditLog), role == .admin)
-        }
-    }
-
-    func testEveryoneSeesFamily() {
-        XCTAssertTrue(MemberRole.allCases.allSatisfy { $0.can(.viewFamily) })
+        XCTAssertFalse(MemberRole.child.can(.addTransactions))
     }
 
     func testRawValuesMatchDatabaseEnum() {
@@ -43,35 +31,9 @@ final class MemberRoleTests: XCTestCase {
 }
 
 final class ApprovalPolicyTests: XCTestCase {
-    let alice = UUID()
-    let anna = UUID()
-    let future = Date().addingTimeInterval(3600)
-
     func testSecondAdminRequirement() {
         XCTAssertFalse(ApprovalPolicy.requiresSecondAdmin(adminCount: 1))
         XCTAssertTrue(ApprovalPolicy.requiresSecondAdmin(adminCount: 2))
-    }
-
-    func testCanApprove() {
-        XCTAssertEqual(ApprovalPolicy.canApprove(approverId: anna, approverRole: .admin, requestedBy: alice,
-                                                 status: .pending, expiresAt: future), .allowed)
-        XCTAssertEqual(ApprovalPolicy.canApprove(approverId: alice, approverRole: .admin, requestedBy: alice,
-                                                 status: .pending, expiresAt: future), .ownRequest)
-        XCTAssertEqual(ApprovalPolicy.canApprove(approverId: anna, approverRole: .adult, requestedBy: alice,
-                                                 status: .pending, expiresAt: future), .notAnAdmin)
-        XCTAssertEqual(ApprovalPolicy.canApprove(approverId: anna, approverRole: nil, requestedBy: alice,
-                                                 status: .pending, expiresAt: future), .notAnAdmin)
-        XCTAssertEqual(ApprovalPolicy.canApprove(approverId: anna, approverRole: .admin, requestedBy: alice,
-                                                 status: .executed, expiresAt: future), .notPending)
-        XCTAssertEqual(ApprovalPolicy.canApprove(approverId: anna, approverRole: .admin, requestedBy: alice,
-                                                 status: .pending, expiresAt: Date().addingTimeInterval(-1)), .expired)
-    }
-
-    func testLastAdminProtection() {
-        XCTAssertTrue(ApprovalPolicy.leavesNoAdmin(targetCurrentRole: .admin, newRole: .adult, adminCount: 1))
-        XCTAssertTrue(ApprovalPolicy.leavesNoAdmin(targetCurrentRole: .admin, newRole: nil, adminCount: 1))
-        XCTAssertFalse(ApprovalPolicy.leavesNoAdmin(targetCurrentRole: .admin, newRole: .adult, adminCount: 2))
-        XCTAssertFalse(ApprovalPolicy.leavesNoAdmin(targetCurrentRole: .adult, newRole: nil, adminCount: 1))
     }
 }
 

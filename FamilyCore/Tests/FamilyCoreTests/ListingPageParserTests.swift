@@ -38,7 +38,6 @@ final class ListingPageParserTests: XCTestCase {
         XCTAssertEqual(draft.address, "Rua 14 de Junho, São Domingos de Rana, Lisboa", "the property's address, not the agency's")
         XCTAssertEqual(draft.latitude ?? 0, 38.71598, accuracy: 1e-6)
         XCTAssertEqual(draft.longitude ?? 0, -9.331787, accuracy: 1e-6)
-        XCTAssertEqual(draft.imageURL?.scheme, "https")
     }
 
     func testCasaSapo() {

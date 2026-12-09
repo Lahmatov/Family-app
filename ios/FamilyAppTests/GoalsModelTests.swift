@@ -28,10 +28,4 @@ final class GoalsModelTests: XCTestCase {
         await model.delete(goal)
         XCTAssertTrue(model.goals.isEmpty)
     }
-
-    func testNewGoalDefaultUnits() {
-        XCTAssertEqual(AddGoalView.defaultUnit(.savings, currency: .eur), "EUR")
-        XCTAssertEqual(AddGoalView.defaultUnit(.weight, currency: .eur), "kg")
-        XCTAssertEqual(AddGoalView.defaultUnit(.other, currency: .eur), "")
-    }
 }

@@ -4,7 +4,7 @@ import Observation
 
 @MainActor
 @Observable
-final class TasksModel {
+final class TasksModel: ReportsErrors {
     private(set) var tasks: [FamilyTask] = []
     private(set) var comments: [TaskComment] = []
     private(set) var members: [MemberProfile] = []
@@ -90,9 +90,5 @@ final class TasksModel {
             tasks.removeAll { $0.id == task.id }
             comments.removeAll { $0.taskId == task.id }
         }
-    }
-
-    private func perform(_ operation: () async throws -> Void) async {
-        do { try await operation() } catch let appError as AppError { error = appError } catch { self.error = .unknown }
     }
 }

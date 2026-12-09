@@ -57,10 +57,8 @@ final class AsyncAction {
         do {
             try await operation()
             error = nil
-        } catch let appError as AppError {
-            error = appError
         } catch {
-            self.error = .unknown
+            self.error = AppError(error)
         }
     }
 }

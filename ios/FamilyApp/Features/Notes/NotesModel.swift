@@ -4,7 +4,7 @@ import Observation
 
 @MainActor
 @Observable
-final class NotesModel {
+final class NotesModel: ReportsErrors {
     private(set) var notes: [Note] = []
     private(set) var isLoading = false
     var query = ""
@@ -55,9 +55,5 @@ final class NotesModel {
             try await service.delete(note)
             notes.removeAll { $0.id == note.id }
         }
-    }
-
-    private func perform(_ operation: () async throws -> Void) async {
-        do { try await operation() } catch let appError as AppError { error = appError } catch { self.error = .unknown }
     }
 }

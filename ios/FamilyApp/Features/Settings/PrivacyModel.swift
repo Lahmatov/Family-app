@@ -4,7 +4,7 @@ import Observation
 /// GDPR actions: export of the person's data and erasure of the account.
 @MainActor
 @Observable
-final class PrivacyModel {
+final class PrivacyModel: ReportsErrors {
     private(set) var blockers: [ErasurePlan.Blocker] = []
     var error: AppError?
 
@@ -24,7 +24,7 @@ final class PrivacyModel {
             try data.write(to: url, options: [.completeFileProtection])
             return url
         } catch {
-            self.error = (error as? AppError) ?? .unknown
+            self.error = AppError(error)
             return nil
         }
     }
@@ -40,7 +40,7 @@ final class PrivacyModel {
             try await deleteAccountRetryingOnNetworkErrors()
             return true
         } catch {
-            self.error = (error as? AppError) ?? .unknown
+            self.error = AppError(error)
             return false
         }
     }

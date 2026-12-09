@@ -4,7 +4,7 @@ import Observation
 
 @MainActor
 @Observable
-final class GoalsModel {
+final class GoalsModel: ReportsErrors {
     private(set) var goals: [Goal] = []
     private(set) var entries: [GoalEntry] = []
     private(set) var isLoading = false
@@ -57,9 +57,5 @@ final class GoalsModel {
             try await service.delete(goal)
             goals.removeAll { $0.id == goal.id }
         }
-    }
-
-    private func perform(_ operation: () async throws -> Void) async {
-        do { try await operation() } catch let appError as AppError { error = appError } catch { self.error = .unknown }
     }
 }

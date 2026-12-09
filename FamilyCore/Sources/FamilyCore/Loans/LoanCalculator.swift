@@ -72,7 +72,6 @@ public struct LoanSchedule: Equatable, Sendable {
     public let installments: [Installment]
 
     public var totalInterest: Int64 { installments.reduce(0) { $0 + $1.interest } }
-    public var totalPaid: Int64 { installments.reduce(0) { $0 + $1.payment + $1.extra } }
     public var payoffDate: LocalDate? { installments.last?.dueOn }
 }
 
@@ -100,7 +99,7 @@ public enum LoanCalculator {
         var rate = terms.annualRate
         var remaining = terms.termMonths
         var payment = terms.type == .annuity ? annuityPayment(balance, rate, remaining) : 0
-        var principalPart = terms.type == .differentiated ? roundMinor(Decimal(balance) / Decimal(remaining)) : 0
+        var principalPart = terms.type == .differentiated ? (Decimal(balance) / Decimal(remaining)).roundedMinor : 0
         var rows: [Installment] = []
 
         for number in 1...terms.termMonths {
@@ -121,7 +120,7 @@ public enum LoanCalculator {
                 if extra.strategy == .reducePayment, balance > 0 {
                     switch terms.type {
                     case .annuity: payment = annuityPayment(balance, rate, remaining)
-                    case .differentiated: principalPart = roundMinor(Decimal(balance) / Decimal(remaining))
+                    case .differentiated: principalPart = (Decimal(balance) / Decimal(remaining)).roundedMinor
                     }
                 }
             }
@@ -132,7 +131,7 @@ public enum LoanCalculator {
                 break
             }
 
-            let interest = roundMinor(Decimal(balance) * rate / 1200)
+            let interest = (Decimal(balance) * rate / 1200).roundedMinor
             let principal: Int64
             switch terms.type {
             case .annuity:
@@ -179,20 +178,13 @@ public enum LoanCalculator {
     public static func annuityPayment(_ balance: Int64, _ annualRate: Decimal, _ months: Int) -> Int64 {
         guard balance > 0, months > 0 else { return 0 }
         let r = annualRate / 1200
-        if r == 0 { return roundMinor(Decimal(balance) / Decimal(months)) }
+        if r == 0 { return (Decimal(balance) / Decimal(months)).roundedMinor }
         var growth = Decimal(1)
         for _ in 0..<months { growth *= (1 + r) }
-        return roundMinor(Decimal(balance) * r / (1 - 1 / growth))
+        return (Decimal(balance) * r / (1 - 1 / growth)).roundedMinor
     }
 
     private static func principalOf(_ rows: [Installment]) -> Int64 {
         rows.reduce(0) { $0 + $1.principal + $1.extra }
-    }
-
-    private static func roundMinor(_ value: Decimal) -> Int64 {
-        var input = value
-        var output = Decimal()
-        NSDecimalRound(&output, &input, 0, .plain)
-        return NSDecimalNumber(decimal: output).int64Value
     }
 }

@@ -3,6 +3,15 @@ import Foundation
 /// Mirrors `public.goal_kind`.
 public enum GoalKind: String, Codable, Sendable, CaseIterable {
     case savings, weight, other
+
+    /// Unit prefilled for a new goal: savings count in the family currency, weight in kilograms.
+    public func defaultUnit(currency: CurrencyCode) -> String {
+        switch self {
+        case .savings: currency.rawValue
+        case .weight: "kg"
+        case .other: ""
+        }
+    }
 }
 
 public struct GoalSpec: Hashable, Sendable {

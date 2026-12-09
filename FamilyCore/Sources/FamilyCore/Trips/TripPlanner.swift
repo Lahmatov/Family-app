@@ -7,14 +7,10 @@ public enum TripItemKind: String, Codable, Sendable, CaseIterable {
 
 /// The part of a trip item the planner needs.
 public struct TripLine: Hashable, Sendable {
-    public let kind: TripItemKind
-    public let day: LocalDate?
     public let costMinor: Int64
     public let isDone: Bool
 
-    public init(kind: TripItemKind, day: LocalDate?, costMinor: Int64, isDone: Bool) {
-        self.kind = kind
-        self.day = day
+    public init(costMinor: Int64, isDone: Bool) {
         self.costMinor = costMinor
         self.isDone = isDone
     }
@@ -30,8 +26,6 @@ public struct TripSummary: Equatable, Sendable {
     public let overBudget: Bool
     public let doneCount: Int
     public let totalCount: Int
-    /// Cost of items that have no day yet.
-    public let undatedMinor: Int64
 }
 
 public enum TripCountdown: Equatable, Sendable {
@@ -50,8 +44,7 @@ public enum TripPlanner {
             remainingMinor: budgetMinor - planned,
             overBudget: planned > budgetMinor,
             doneCount: lines.filter(\.isDone).count,
-            totalCount: lines.count,
-            undatedMinor: lines.filter { $0.day == nil }.reduce(Int64(0)) { $0 + $1.costMinor })
+            totalCount: lines.count)
     }
 
     public static func countdown(starts: LocalDate, ends: LocalDate, today: LocalDate) -> TripCountdown {
