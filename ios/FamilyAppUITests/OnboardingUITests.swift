@@ -29,9 +29,15 @@ final class OnboardingUITests: XCTestCase {
     /// Links in the Family list: wait for the screen, and scroll when the link is below the fold
     /// (the list is lazy, so an off-screen row is not in the hierarchy at all).
     private func tapLink(_ app: XCUIApplication, _ id: String) {
+        // The first link proves the Family list is showing (a cold iPad simulator can take a while).
+        let first = app.buttons["tasksLink"]
+        XCTAssertTrue(first.waitForExistence(timeout: 15), "Family list not shown")
+        // Drag inside the list's column: on iPad a swipe in the middle of the screen can land on the sidebar.
+        let x = first.frame.midX / app.frame.width
         let link = app.buttons[id]
-        for _ in 0..<4 where !link.waitForExistence(timeout: 3) {
-            app.swipeUp()
+        for _ in 0..<4 where !link.waitForExistence(timeout: 2) {
+            app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.8))
+                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.3)))
         }
         XCTAssertTrue(link.exists, "\(id) not found")
         link.tap()
