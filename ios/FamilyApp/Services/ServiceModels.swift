@@ -88,6 +88,8 @@ enum AppError: LocalizedError, Equatable {
     case forbidden
     case notFound
     case conflict
+    case invalidAmount
+    case fileTooLarge
     case unknown
 
     var errorDescription: String? {
@@ -99,6 +101,8 @@ enum AppError: LocalizedError, Equatable {
         case .forbidden: String(localized: "error.forbidden")
         case .notFound: String(localized: "error.notFound")
         case .conflict: String(localized: "error.conflict")
+        case .invalidAmount: String(localized: "error.invalidAmount")
+        case .fileTooLarge: String(localized: "error.fileTooLarge")
         case .unknown: String(localized: "error.unknown")
         }
     }

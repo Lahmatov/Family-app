@@ -33,6 +33,7 @@ private struct BudgetContentView: View {
                     MonthSwitcher(model: model)
                     if let overall = model.overall {
                         OverviewCard(status: overall, income: model.income)
+                            .accessibilityElement(children: .combine)
                     }
                 }
                 let categoryStatuses = model.statuses.dropFirst()
@@ -40,6 +41,7 @@ private struct BudgetContentView: View {
                     Section("budget.byCategory") {
                         ForEach(Array(categoryStatuses), id: \.categoryId) { status in
                             CategoryStatusRow(status: status, category: model.category(status.categoryId))
+                                .accessibilityElement(children: .combine)
                         }
                     }
                 }
@@ -48,6 +50,7 @@ private struct BudgetContentView: View {
                         ForEach(group.items) { transaction in
                             TransactionRow(transaction: transaction, category: model.category(transaction.categoryId),
                                            baseCurrency: model.family.baseCurrency)
+                                .accessibilityElement(children: .combine)
                         }
                         .onDelete { offsets in
                             pendingDelete = offsets.first.map { group.items[$0] }.map { transaction in

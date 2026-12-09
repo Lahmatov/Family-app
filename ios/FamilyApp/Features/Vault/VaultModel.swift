@@ -155,7 +155,7 @@ final class VaultModel: ReportsErrors {
     // MARK: Documents
 
     func add(file: Data, title: String, kind: String, fileName: String, mimeType: String, personal: Bool) async throws {
-        guard file.count <= Self.maxFileBytes, !file.isEmpty else { throw AppError.unknown }
+        guard file.count <= Self.maxFileBytes, !file.isEmpty else { throw AppError.fileTooLarge }
         guard let info = personal ? personalKey : familyKey, let key = keys[info.id] else { throw AppError.forbidden }
         let itemId = UUID()
         let sealed = try VaultCrypto.seal(

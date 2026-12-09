@@ -2821,6 +2821,28 @@
         }
       }
     },
+    "error.fileTooLarge": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file is empty or larger than 20 MB. Choose another file or compress it."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл пустой или больше 20 МБ. Выберите другой файл или сожмите его."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O ficheiro está vazio ou tem mais de 20 MB. Escolha outro ficheiro ou comprima-o."
+          }
+        }
+      }
+    },
     "error.forbidden": {
       "localizations": {
         "en": {
@@ -2839,6 +2861,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Não tem permissão para esta ação. Peça a um administrador da família."
+          }
+        }
+      }
+    },
+    "error.invalidAmount": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter an amount greater than zero, for example 250 or 250.50."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите сумму больше нуля, например 250 или 250,50."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduza um valor superior a zero, por exemplo 250 ou 250,50."
           }
         }
       }

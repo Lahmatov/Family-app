@@ -126,11 +126,11 @@ final class VaultModelTests: XCTestCase {
         do {
             try await a.add(file: Data(), title: "x", kind: "other", fileName: "x", mimeType: "text/plain", personal: false)
             XCTFail("empty file")
-        } catch {}
+        } catch { XCTAssertEqual(error as? AppError, .fileTooLarge) }
         do {
             try await a.add(file: Data(count: VaultModel.maxFileBytes + 1), title: "x", kind: "other", fileName: "x", mimeType: "text/plain", personal: false)
             XCTFail("too big")
-        } catch {}
+        } catch { XCTAssertEqual(error as? AppError, .fileTooLarge) }
         XCTAssertTrue(a.documents.isEmpty)
     }
 

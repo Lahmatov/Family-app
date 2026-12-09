@@ -133,6 +133,7 @@ struct FamilyView: View {
                             Spacer()
                             Text(member.role.titleKey).foregroundStyle(.secondary)
                         }
+                        .accessibilityElement(children: .combine)
                         .swipeActions {
                             if isAdmin && member.userId != model.userId {
                                 Button("family.member.remove", role: .destructive) { removing = member }

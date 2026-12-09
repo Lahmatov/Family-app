@@ -56,7 +56,7 @@
 Реализован: ключи на устройстве, сервер видит только шифротекст, бумажный ключ восстановления, выдача доступа с проверкой кода безопасности, ротация после ухода участника. Устройство, ограничения и тесты: `docs/08-vault.md`.
 
 ## Пентест и проверки (план)
-Пошаговый план с инструментами (strix, hoppscotch, sniffnet, MobSF): `docs/12-pentest-plan.md`.
+Пошаговый план с инструментами (strix, hoppscotch, sniffnet, MobSF): `docs/12-pentest-plan.md`. Технический долг и план его закрытия: `docs/13-tech-debt.md`.
 
 - Каждый PR: pgTAP (RLS, роли, подделки), unit/UI-тесты, gitleaks, Semgrep.
 - Перед TestFlight: прогон OWASP MASVS (L2), ручные проверки API через Burp/ZAP (IDOR, mass assignment, обход RLS через RPC, фаззинг), MobSF для сборки, проверка заголовков и TLS сервера.

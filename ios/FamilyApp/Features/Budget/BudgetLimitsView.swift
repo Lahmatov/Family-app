@@ -77,8 +77,8 @@ private struct LimitEditor: View {
                     Button("common.save") {
                         Task {
                             await action.run {
-                                let amount = try Money(parsing: text, currency: model.family.baseCurrency)
-                                guard amount.minorUnits > 0 else { throw AppError.unknown }
+                                guard let amount = try? Money(parsing: text, currency: model.family.baseCurrency),
+                                      amount.minorUnits > 0 else { throw AppError.invalidAmount }
                                 try await model.setBudget(categoryId: categoryId, amount: amount)
                                 dismiss()
                             }

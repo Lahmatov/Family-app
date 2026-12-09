@@ -249,6 +249,8 @@ private struct AddVaultDocumentView: View {
     @State private var personal = false
     @State private var picking = false
     @State private var busy = false
+    /// Errors stay on this sheet; the vault's own alert sits underneath it.
+    @State private var action = AsyncAction()
 
     private static let kinds = ["passport", "id", "contract", "medical", "tax", "other"]
 
@@ -274,6 +276,7 @@ private struct AddVaultDocumentView: View {
             .fileImporter(isPresented: $picking, allowedContentTypes: [.item]) { result in
                 Task { await save(result) }
             }
+            .errorAlert(action)
         }
     }
 
@@ -287,13 +290,13 @@ private struct AddVaultDocumentView: View {
             // Check the size first: Data(contentsOf:) loads everything, and a huge file would kill the app before
             // the model's limit applied.
             let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
-            guard size > 0, size <= VaultModel.maxFileBytes else { throw AppError.unknown }
+            guard size > 0, size <= VaultModel.maxFileBytes else { throw AppError.fileTooLarge }
             let data = try Data(contentsOf: url)
             let mime = UTType(filenameExtension: url.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
             try await model.add(file: data, title: title.trimmingCharacters(in: .whitespaces), kind: kind,
                                 fileName: url.lastPathComponent, mimeType: mime, personal: personal)
             dismiss()
-        } catch { model.error = mapError(error) }
+        } catch { action.error = AppError(error) }
     }
 }
 
