@@ -20,6 +20,7 @@ struct BudgetHomeView: View {
 }
 
 private struct BudgetContentView: View {
+    @State private var pendingDelete: PendingDelete?
     @State var model: BudgetModel
     @State private var showAdd = false
     @State private var showBudgets = false
@@ -49,8 +50,10 @@ private struct BudgetContentView: View {
                                            baseCurrency: model.family.baseCurrency)
                         }
                         .onDelete { offsets in
-                            let items = offsets.map { group.items[$0] }
-                            Task { for item in items { await model.delete(item) } }
+                            pendingDelete = offsets.first.map { group.items[$0] }.map { transaction in
+                                PendingDelete(name: transaction.merchant ?? model.category(transaction.categoryId)?.displayName ?? "",
+                                              message: "budget.delete.message") { await model.delete(transaction) }
+                            }
                         }
                     }
                 }
@@ -60,6 +63,7 @@ private struct BudgetContentView: View {
                 }
             }
             .navigationTitle("tab.budget")
+            .confirmDelete($pendingDelete)
             .toolbar {
                 if model.role.can(.manageBudgets) {
                     ToolbarItem(placement: .topBarLeading) {
@@ -92,12 +96,12 @@ private struct MonthSwitcher: View {
 
     var body: some View {
         HStack {
-            Button { Task { await model.showPreviousMonth() } } label: { Image(systemName: "chevron.left") }
+            Button { Task { await model.showPreviousMonth() } } label: { Image(systemName: "chevron.left").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()) }
                 .accessibilityLabel(Text("budget.previousMonth"))
             Spacer()
             Text(model.month.formatted(locale: locale)).font(.headline)
             Spacer()
-            Button { Task { await model.showNextMonth() } } label: { Image(systemName: "chevron.right") }
+            Button { Task { await model.showNextMonth() } } label: { Image(systemName: "chevron.right").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()) }
                 .disabled(!model.canGoForward)
                 .accessibilityLabel(Text("budget.nextMonth"))
         }
@@ -204,6 +208,7 @@ struct CategoryLabel: View {
             Image(systemName: category?.icon ?? "questionmark.circle")
                 .foregroundStyle(Color(hex: category?.color) ?? .accentColor)
                 .frame(width: 28)
+                .accessibilityHidden(true)
             VStack(alignment: .leading) {
                 Text(category?.displayName ?? "")
                 if let subtitle, !subtitle.isEmpty {

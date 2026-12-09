@@ -15,6 +15,7 @@ struct GoalsHomeView: View {
 }
 
 private struct GoalsListView: View {
+    @State private var pendingDelete: PendingDelete?
     @State var model: GoalsModel
     @State private var showAdd = false
     @Environment(\.locale) private var locale
@@ -30,11 +31,13 @@ private struct GoalsListView: View {
                     NavigationLink(value: goal.id) { GoalRow(goal: goal, status: model.status(goal), locale: locale) }
                 }
                 .onDelete { offsets in
-                    let items = offsets.map { model.goals[$0] }
-                    Task { for item in items { await model.delete(item) } }
+                    pendingDelete = offsets.first.map { model.goals[$0] }.map { goal in
+                        PendingDelete(name: goal.title, message: "goals.delete.message") { await model.delete(goal) }
+                    }
                 }
             }
             .navigationTitle("tab.goals")
+            .confirmDelete($pendingDelete)
             .navigationDestination(for: UUID.self) { id in
                 if let goal = model.goals.first(where: { $0.id == id }) { GoalDetailView(model: model, goal: goal) }
             }
@@ -64,7 +67,7 @@ private struct GoalRow: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text(goal.title).font(.headline)
-                if goal.isPrivate { Image(systemName: "eye.slash").foregroundStyle(.secondary) }
+                if goal.isPrivate { Image(systemName: "eye.slash").foregroundStyle(.secondary).accessibilityLabel(Text("budget.private")) }
                 Spacer()
                 Text("\(Int((status.fraction * 100).rounded()))%").font(.headline.monospacedDigit())
             }

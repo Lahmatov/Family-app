@@ -51,7 +51,7 @@ struct AddTransactionView: View {
                             .keyboardType(.decimalPad)
                             .font(.title2.monospacedDigit())
                             .accessibilityIdentifier("amountField")
-                        Picker("", selection: $draft.currency) {
+                        Picker("budget.currency", selection: $draft.currency) {
                             ForEach(currencyOptions, id: \.self) { Text($0.rawValue).tag($0) }
                         }
                         .labelsHidden()
@@ -81,13 +81,17 @@ struct AddTransactionView: View {
                                 VStack(spacing: 4) {
                                     Image(systemName: category.icon ?? "circle")
                                         .font(.title3)
-                                    Text(category.displayName).font(.caption).lineLimit(1)
+                                        .accessibilityHidden(true)
+                                    Text(category.displayName).font(.caption).lineLimit(2).minimumScaleFactor(0.8)
                                 }
                                 .frame(maxWidth: .infinity, minHeight: 56)
                                 .background(draft.categoryId == category.id ? Color.accentColor.opacity(0.2) : .clear,
                                             in: RoundedRectangle(cornerRadius: 10))
+                                .overlay(RoundedRectangle(cornerRadius: 10)
+                                    .stroke(Color.accentColor, lineWidth: draft.categoryId == category.id ? 2 : 0))
                             }
                             .buttonStyle(.plain)
+                            .accessibilityAddTraits(draft.categoryId == category.id ? .isSelected : [])
                             .accessibilityIdentifier("category-\(category.systemKey ?? category.id.uuidString)")
                         }
                     }

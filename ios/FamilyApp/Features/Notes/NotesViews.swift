@@ -15,20 +15,25 @@ struct NotesHomeView: View {
 }
 
 private struct NotesListView: View {
+    @State private var pendingDelete: PendingDelete?
     @State var model: NotesModel
     @State private var editing: NoteDraft?
 
     var body: some View {
         List {
             if model.visible.isEmpty && !model.isLoading {
-                ContentUnavailableView(model.query.isEmpty ? "notes.empty" : "notes.noResults", systemImage: "note.text")
+                if model.query.isEmpty {
+                    ContentUnavailableView("notes.empty", systemImage: "note.text", description: Text("notes.empty.description"))
+                } else {
+                    ContentUnavailableView.search(text: model.query)
+                }
             }
             ForEach(model.visible) { note in
                 Button { editing = NoteDraft(note: note) } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack {
-                            if note.pinned { Image(systemName: "pin.fill").foregroundStyle(.orange) }
-                            if note.isPrivate { Image(systemName: "eye.slash").foregroundStyle(.secondary) }
+                            if note.pinned { Image(systemName: "pin.fill").foregroundStyle(.orange).accessibilityLabel(Text("notes.pinned")) }
+                            if note.isPrivate { Image(systemName: "eye.slash").foregroundStyle(.secondary).accessibilityLabel(Text("budget.private")) }
                             Text(NoteOrdering.displayTitle(title: note.title, body: note.body)).font(.headline).lineLimit(1)
                         }
                         Text(note.body).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
@@ -36,16 +41,19 @@ private struct NotesListView: View {
                     .foregroundStyle(.primary)
                 }
                 .swipeActions(edge: .leading) {
-                    Button { Task { await model.togglePin(note) } } label: { Label("notes.pin", systemImage: "pin") }
+                    Button { Task { await model.togglePin(note) } } label: { Label(note.pinned ? "notes.unpin" : "notes.pin", systemImage: note.pinned ? "pin.slash" : "pin") }
                         .tint(.orange)
                 }
             }
             .onDelete { offsets in
-                let items = offsets.map { model.visible[$0] }
-                Task { for item in items { await model.delete(item) } }
+                pendingDelete = offsets.first.map { model.visible[$0] }.map { note in
+                    PendingDelete(name: NoteOrdering.displayTitle(title: note.title, body: note.body),
+                                  message: "common.delete.undoable") { await model.delete(note) }
+                }
             }
         }
         .navigationTitle("notes.title")
+        .confirmDelete($pendingDelete)
         .searchable(text: $model.query)
         .toolbar {
             Button { editing = NoteDraft(note: nil) } label: { Image(systemName: "square.and.pencil") }

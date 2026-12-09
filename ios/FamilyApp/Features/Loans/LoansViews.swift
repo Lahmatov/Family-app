@@ -16,6 +16,7 @@ struct LoansHomeView: View {
 }
 
 private struct LoansListView: View {
+    @State private var pendingDelete: PendingDelete?
     @State var model: LoansModel
     @State private var showAdd = false
     @AppStorage("loanRemindersEnabled") private var remindersEnabled = false
@@ -33,11 +34,13 @@ private struct LoansListView: View {
                 NavigationLink(value: item.loan.id) { LoanRow(item: item, locale: locale) }
             }
             .onDelete { offsets in
-                let items = offsets.map { model.overviews[$0].loan }
-                Task { for item in items { await model.delete(item) } }
+                pendingDelete = offsets.first.map { model.overviews[$0].loan }.map { loan in
+                    PendingDelete(name: loan.title, message: "loans.delete.message") { await model.delete(loan) }
+                }
             }
         }
         .navigationTitle("loans.title")
+        .confirmDelete($pendingDelete)
         .navigationDestination(for: UUID.self) { id in
             if let loan = model.loans.first(where: { $0.id == id }) { LoanDetailView(model: model, loan: loan) }
         }
@@ -123,9 +126,11 @@ struct LoanDetailView: View {
                             } label: {
                                 Image(systemName: paid.contains(row.number) ? "checkmark.circle.fill" : "circle")
                                     .foregroundStyle(paid.contains(row.number) ? .green : .secondary)
+                                    .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                             }
                             .buttonStyle(.borderless)
                             .accessibilityLabel(Text(paid.contains(row.number) ? "loans.markUnpaid" : "loans.markPaid"))
+                            .accessibilityValue(Text(row.dueOn.formatted(locale: locale)))
                             VStack(alignment: .leading) {
                                 Text(row.dueOn.formatted(locale: locale)).font(.subheadline)
                                 Text("loans.split \(Money(minorUnits: row.principal, currency: loan.currency).formatted(locale: locale)) \(Money(minorUnits: row.interest, currency: loan.currency).formatted(locale: locale))")

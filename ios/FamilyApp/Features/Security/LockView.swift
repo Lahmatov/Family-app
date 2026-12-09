@@ -6,7 +6,8 @@ struct LockView: View {
     var body: some View {
         VStack(spacing: 24) {
             Image(systemName: "lock.shield")
-                .font(.system(size: 64))
+                .font(.largeTitle).imageScale(.large)
+                .accessibilityHidden(true)
                 .foregroundStyle(.tint)
             Text("lock.title")
                 .font(.title2.bold())
@@ -32,7 +33,7 @@ struct PrivacyShield: View {
         ZStack {
             Rectangle().fill(.ultraThickMaterial)
             Image(systemName: "house.fill")
-                .font(.system(size: 56))
+                .font(.largeTitle).imageScale(.large)
                 .foregroundStyle(.secondary)
         }
         .ignoresSafeArea()

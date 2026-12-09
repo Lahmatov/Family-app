@@ -16,6 +16,7 @@ struct TasksHomeView: View {
 }
 
 private struct TasksListView: View {
+    @State private var pendingDelete: PendingDelete?
     @State var model: TasksModel
     @State private var showAdd = false
     @Environment(\.locale) private var locale
@@ -30,6 +31,7 @@ private struct TasksListView: View {
                     Button { Task { await model.setStatus(task, task.status == .done ? .todo : .done) } } label: {
                         Image(systemName: task.status == .done ? "checkmark.circle.fill" : "circle")
                             .foregroundStyle(task.status == .done ? .green : .secondary)
+                            .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                     }
                     .buttonStyle(.borderless)
                     .accessibilityLabel(Text(task.status == .done ? "tasks.reopen" : "tasks.complete"))
@@ -37,12 +39,15 @@ private struct TasksListView: View {
                 }
                 .swipeActions {
                     if model.canDelete(task) {
-                        Button("common.delete", role: .destructive) { Task { await model.delete(task) } }
+                        Button("common.delete", role: .destructive) {
+                            pendingDelete = PendingDelete(name: task.title, message: "tasks.delete.message") { await model.delete(task) }
+                        }
                     }
                 }
             }
         }
         .navigationTitle("tasks.title")
+        .confirmDelete($pendingDelete)
         .navigationDestination(for: UUID.self) { id in TaskDetailView(model: model, taskId: id) }
         .toolbar {
             Button { showAdd = true } label: { Image(systemName: "plus.circle.fill") }
@@ -72,8 +77,12 @@ private struct TaskRow: View {
                 if task.status == .doing { Label("tasks.status.doing", systemImage: "hourglass") }
                 if let name = model.name(of: task.assigneeId) { Label(name, systemImage: "person") }
                 if let due = task.dueOn {
-                    Label(due.formatted(locale: locale), systemImage: "calendar")
-                        .foregroundStyle(model.isOverdue(task) ? .red : .secondary)
+                    if model.isOverdue(task) {
+                        Label("tasks.overdue \(due.formatted(locale: locale))", systemImage: "exclamationmark.circle")
+                            .foregroundStyle(.red)
+                    } else {
+                        Label(due.formatted(locale: locale), systemImage: "calendar")
+                    }
                 }
             }
             .font(.footnote).foregroundStyle(.secondary)
@@ -101,8 +110,11 @@ private struct TaskDetailView: View {
                         ForEach(model.members, id: \.userId) { Text($0.displayName).tag(Optional($0.userId)) }
                     }
                     if let due = task.dueOn {
-                        LabeledContent("tasks.due", value: due.formatted(locale: locale))
-                            .foregroundStyle(model.isOverdue(task) ? .red : .primary)
+                        LabeledContent("tasks.due") {
+                            model.isOverdue(task) ? Text("tasks.overdue \(due.formatted(locale: locale))")
+                                                  : Text(due.formatted(locale: locale))
+                        }
+                        .foregroundStyle(model.isOverdue(task) ? .red : .primary)
                     }
                     if let description = task.description, !description.isEmpty { Text(description) }
                 }

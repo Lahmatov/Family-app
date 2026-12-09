@@ -16,6 +16,7 @@ struct TripsHomeView: View {
 }
 
 private struct TripsListView: View {
+    @State private var pendingDelete: PendingDelete?
     @State var model: TripsModel
     @State private var showAdd = false
     @Environment(\.locale) private var locale
@@ -29,12 +30,15 @@ private struct TripsListView: View {
                 NavigationLink(value: trip.id) { TripRow(trip: trip, countdown: model.countdown(trip), summary: model.summary(trip), locale: locale) }
                     .swipeActions {
                         if model.canDelete(trip) {
-                            Button("common.delete", role: .destructive) { Task { await model.delete(trip) } }
+                            Button("common.delete", role: .destructive) {
+                                pendingDelete = PendingDelete(name: trip.title, message: "trips.delete.message") { await model.delete(trip) }
+                            }
                         }
                     }
             }
         }
         .navigationTitle("trips.title")
+        .confirmDelete($pendingDelete)
         .navigationDestination(for: UUID.self) { id in
             if let trip = model.trips.first(where: { $0.id == id }) { TripDetailView(model: model, trip: trip) }
         }
@@ -67,6 +71,10 @@ private struct TripRow: View {
             HStack {
                 CountdownLabel(countdown: countdown)
                 Spacer()
+                if summary.overBudget {
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red)
+                        .accessibilityLabel(Text("trips.over"))
+                }
                 Text("\(Money(minorUnits: summary.plannedMinor, currency: trip.currency).formatted(locale: locale)) / \(Money(minorUnits: trip.budgetMinor, currency: trip.currency).formatted(locale: locale))")
                     .font(.footnote)
                     .foregroundStyle(summary.overBudget ? .red : .secondary)
@@ -89,6 +97,7 @@ private struct CountdownLabel: View {
 }
 
 private struct TripDetailView: View {
+    @State private var pendingDelete: PendingDelete?
     let model: TripsModel
     let trip: Trip
     @State private var showAdd = false
@@ -118,6 +127,7 @@ private struct TripDetailView: View {
                         Button { Task { await model.setDone(item, done: !item.isDone) } } label: {
                             Image(systemName: item.isDone ? "checkmark.circle.fill" : "circle")
                                 .foregroundStyle(item.isDone ? .green : .secondary)
+                                .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                         }
                         .buttonStyle(.borderless)
                         .accessibilityLabel(Text(item.isDone ? "trips.markUndone" : "trips.markDone"))
@@ -137,12 +147,14 @@ private struct TripDetailView: View {
                     }
                 }
                 .onDelete { offsets in
-                    let doomed = offsets.map { items[$0] }
-                    Task { for item in doomed { await model.delete(item) } }
+                    pendingDelete = offsets.first.map { items[$0] }.map { item in
+                        PendingDelete(name: item.title, message: "common.delete.undoable") { await model.delete(item) }
+                    }
                 }
             }
         }
         .navigationTitle(trip.title)
+        .confirmDelete($pendingDelete)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             Button { showAdd = true } label: { Image(systemName: "plus.circle.fill") }

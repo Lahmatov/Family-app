@@ -16,6 +16,7 @@ struct ChildrenHomeView: View {
 }
 
 private struct ChildrenListView: View {
+    @State private var pendingDelete: PendingDelete?
     @State var model: ChildrenModel
     @State private var showAdd = false
 
@@ -35,11 +36,13 @@ private struct ChildrenListView: View {
                     }
                 }
                 .onDelete(perform: model.canDelete ? { offsets in
-                    let items = offsets.map { model.children[$0] }
-                    Task { for item in items { await model.delete(item) } }
+                    pendingDelete = offsets.first.map { model.children[$0] }.map { child in
+                        PendingDelete(name: child.name, message: "children.delete.message") { await model.delete(child) }
+                    }
                 } : nil)
             }
             .navigationTitle("tab.children")
+            .confirmDelete($pendingDelete)
             .navigationDestination(for: UUID.self) { id in
                 if let child = model.children.first(where: { $0.id == id }) {
                     ChildDetailView(model: model.detail(for: child))
@@ -147,6 +150,15 @@ private struct VaccinationRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: "\(vaccineName(item.scheduled.vaccine)) · \(item.scheduled.dose)")
                 Text(item.dueDate.formatted(locale: locale)).font(.caption).foregroundStyle(.secondary)
+                switch item.state {
+                case let .overdue(days):
+                    Label("children.vaccine.overdue \(days)", systemImage: "exclamationmark.circle.fill")
+                        .font(.caption).foregroundStyle(.red)
+                case .dueSoon:
+                    Label("children.vaccine.dueSoon", systemImage: "clock").font(.caption).foregroundStyle(.orange)
+                case .done, .upcoming:
+                    EmptyView()
+                }
             }
             Spacer()
             switch item.state {
@@ -154,10 +166,9 @@ private struct VaccinationRow: View {
                 Label(date.formatted(locale: locale), systemImage: "checkmark.circle.fill")
                     .labelStyle(.iconOnly).foregroundStyle(.green)
                     .accessibilityLabel(Text("children.vaccine.done"))
-            case let .overdue(days):
+            case .overdue:
                 Button("children.vaccine.markGiven") { markGiven(LocalDate(Date())) }
                     .buttonStyle(.bordered).tint(.red)
-                    .accessibilityHint(Text("children.vaccine.overdue \(days)"))
             case .dueSoon:
                 Button("children.vaccine.markGiven") { markGiven(LocalDate(Date())) }.buttonStyle(.bordered).tint(.orange)
             case .upcoming:

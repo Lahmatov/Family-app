@@ -81,7 +81,7 @@ private struct ListingRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Text("\(position)").font(.title3.bold()).foregroundStyle(.secondary).frame(width: 28)
+            Text("\(position)").font(.title3.bold()).foregroundStyle(.secondary).frame(minWidth: 28)
             VStack(alignment: .leading, spacing: 4) {
                 Text(listing.title.isEmpty ? listing.source ?? "" : listing.title).font(.headline).lineLimit(2)
                 HStack(spacing: 8) {
@@ -98,6 +98,7 @@ private struct ListingRow: View {
             Spacer()
             VStack(alignment: .trailing) {
                 Text("\(rank.score)%").font(.title3.monospacedDigit().bold())
+                    .accessibilityLabel(Text("listings.score \(rank.score)"))
                 if rank.unanswered > 0 {
                     Text("listings.unanswered \(rank.unanswered)").font(.caption2).foregroundStyle(.orange)
                 }
@@ -107,6 +108,7 @@ private struct ListingRow: View {
 }
 
 struct ListingDetailView: View {
+    @State private var pendingDelete: PendingDelete?
     let model: ListingsModel
     let listing: Listing
     @State private var comments: [ListingComment] = []
@@ -143,10 +145,9 @@ struct ListingDetailView: View {
             Section("listings.checklist") {
                 if model.criteria.isEmpty { Text("listings.checklist.empty").foregroundStyle(.secondary) }
                 ForEach(model.criteria) { criterion in
-                    HStack {
+                    VStack(alignment: .leading) {
                         Text(criterion.name)
-                        Spacer()
-                        Picker("", selection: Binding(
+                        Picker(criterion.name, selection: Binding(
                             get: { model.answer(listing, criterion) },
                             set: { answer in Task { await model.setAnswer(listing, criterion, answer) } })) {
                             Text("listings.yes").tag(CriterionAnswer.yes)
@@ -154,7 +155,7 @@ struct ListingDetailView: View {
                             Text("listings.unknown").tag(CriterionAnswer.unknown)
                         }
                         .pickerStyle(.segmented)
-                        .frame(maxWidth: 190)
+                        .labelsHidden()
                     }
                 }
             }
@@ -183,10 +184,14 @@ struct ListingDetailView: View {
                 }
             }
             Section {
-                Button("listings.delete", role: .destructive) { Task { await model.delete(listing) } }
+                Button("listings.delete", role: .destructive) {
+                    pendingDelete = PendingDelete(name: listing.title.isEmpty ? listing.source ?? "" : listing.title,
+                                                  message: "listings.delete.message") { await model.delete(listing) }
+                }
             }
         }
         .navigationTitle(listing.title.isEmpty ? listing.source ?? "" : listing.title)
+        .confirmDelete($pendingDelete)
         .navigationBarTitleDisplayMode(.inline)
         .errorAlert(action)
         .task { comments = await model.comments(listing) }
@@ -325,6 +330,7 @@ struct CriteriaView: View {
                 Section {
                     ForEach(model.criteria) { criterion in
                         LabeledContent(criterion.name, value: String(repeating: "★", count: criterion.weight))
+                            .accessibilityValue(Text("listings.criteria.weight \(criterion.weight)"))
                     }
                 } footer: { Text("listings.criteria.footer") }
                 Section("listings.criteria.new") {

@@ -16,6 +16,7 @@ struct SportsHomeView: View {
 }
 
 private struct SportsAgendaView: View {
+    @State private var pendingDelete: PendingDelete?
     @State var model: SportsModel
     @State private var showAdd = false
     @Environment(\.locale) private var locale
@@ -30,12 +31,19 @@ private struct SportsAgendaView: View {
                 Section(day.date.formatted(locale: locale)) {
                     ForEach(day.items) { item in
                         AgendaRow(item: item, locale: locale)
-                            .swipeActions { Button("common.delete", role: .destructive) { Task { await model.delete(item.sport) } } }
+                            .swipeActions {
+                                Button("common.delete", role: .destructive) {
+                                    pendingDelete = PendingDelete(name: item.sport.title, message: "sports.delete.message") {
+                                        await model.delete(item.sport)
+                                    }
+                                }
+                            }
                     }
                 }
             }
         }
         .navigationTitle("sports.title")
+        .confirmDelete($pendingDelete)
         .toolbar {
             Button { showAdd = true } label: { Image(systemName: "plus.circle.fill") }
                 .accessibilityLabel(Text("sports.add"))
@@ -67,7 +75,7 @@ private struct AgendaRow: View {
                 }
             }
             Spacer()
-            if item.sport.kind == .event { Image(systemName: "trophy").foregroundStyle(.orange) }
+            if item.sport.kind == .event { Image(systemName: "trophy").foregroundStyle(.orange).accessibilityLabel(Text("sports.kind.event")) }
             if item.clashes {
                 Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                     .accessibilityLabel(Text("sports.clash"))
@@ -104,6 +112,7 @@ private struct AddSportView: View {
         NavigationStack {
             if model.children.isEmpty {
                 ContentUnavailableView("sports.noChildren", systemImage: "figure.and.child.holdinghands")
+                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button("common.close") { dismiss() } } }
             } else {
                 form
             }

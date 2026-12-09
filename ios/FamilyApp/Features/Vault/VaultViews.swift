@@ -92,6 +92,7 @@ private struct VaultSetupView: View {
                 Section {
                     Text(recoveryKey)
                         .font(.system(.title3, design: .monospaced))
+                        .speechSpellsOutCharacters()
                         .textSelection(.enabled)
                         .accessibilityIdentifier("recoveryKeyText")
                 } header: { Text("vault.recovery.title") } footer: { Text("vault.recovery.footer") }
@@ -158,6 +159,7 @@ private struct VaultRestoreView: View {
 }
 
 private struct VaultListView: View {
+    @State private var pendingDelete: PendingDelete?
     @Bindable var model: VaultModel
     @State private var showAdd = false
     @State private var preview: URL?
@@ -179,7 +181,7 @@ private struct VaultListView: View {
                     ForEach(model.pending) { item in
                         VStack(alignment: .leading, spacing: 6) {
                             Text(item.member.displayName).font(.headline)
-                            Text(item.safetyNumber).font(.system(.footnote, design: .monospaced))
+                            Text(item.safetyNumber).font(.system(.footnote, design: .monospaced)).speechSpellsOutCharacters()
                             Button("vault.grant") { grantTarget = item }
                                 .buttonStyle(.bordered)
                         }
@@ -195,23 +197,26 @@ private struct VaultListView: View {
                         HStack {
                             Image(systemName: document.isPersonal ? "person.fill.badge.lock" : "person.2.fill")
                                 .foregroundStyle(.secondary)
+                                .accessibilityLabel(Text(document.isPersonal ? "vault.visibility.personal" : "vault.visibility.family"))
                             VStack(alignment: .leading) {
                                 Text(document.metadata.title).foregroundStyle(.primary)
-                                Text("\(document.metadata.kind) · \(ByteCountFormatter.string(fromByteCount: document.sizeBytes, countStyle: .file))")
+                                Text("\(Text(LocalizedStringKey("vault.kind." + document.metadata.kind))) · \(ByteCountFormatter.string(fromByteCount: document.sizeBytes, countStyle: .file))")
                                     .font(.footnote).foregroundStyle(.secondary)
                             }
                         }
                     }
                 }
                 .onDelete { offsets in
-                    let docs = offsets.map { model.documents[$0] }
-                    run { for doc in docs { try await model.delete(doc) } }
+                    pendingDelete = offsets.first.map { model.documents[$0] }.map { doc in
+                        PendingDelete(name: doc.metadata.title, message: "vault.delete.message") { run { try await model.delete(doc) } }
+                    }
                 }
             }
             if let own = model.safetyNumberOwnKey {
-                Section { Text(own).font(.system(.footnote, design: .monospaced)).textSelection(.enabled) } header: { Text("vault.ownKey") } footer: { Text("vault.ownKey.footer") }
+                Section { Text(own).font(.system(.footnote, design: .monospaced)).speechSpellsOutCharacters().textSelection(.enabled) } header: { Text("vault.ownKey") } footer: { Text("vault.ownKey.footer") }
             }
         }
+        .confirmDelete($pendingDelete)
         .toolbar {
             if model.hasFamilyAccess {
                 Button { showAdd = true } label: { Image(systemName: "plus.circle.fill") }

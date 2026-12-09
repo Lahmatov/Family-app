@@ -77,6 +77,30 @@ extension View {
     }
 }
 
+/// An irreversible delete waiting for the person to confirm it.
+struct PendingDelete {
+    let name: String
+    /// What else goes with the item and that it cannot be undone.
+    let message: LocalizedStringKey
+    let perform: @MainActor () async -> Void
+}
+
+extension View {
+    /// Asks "Delete “name”?" before running a pending delete; dismissing the dialog cancels it.
+    func confirmDelete(_ pending: Binding<PendingDelete?>) -> some View {
+        confirmationDialog(
+            Text("common.delete.confirm \(pending.wrappedValue?.name ?? "")"),
+            isPresented: Binding(get: { pending.wrappedValue != nil }, set: { if !$0 { pending.wrappedValue = nil } }),
+            titleVisibility: .visible,
+            presenting: pending.wrappedValue
+        ) { item in
+            Button("common.delete", role: .destructive) { Task { await item.perform() } }
+        } message: { item in
+            Text(item.message)
+        }
+    }
+}
+
 extension View {
     /// Keeps forms at a comfortable width on iPad and in landscape instead of stretching edge to edge.
     func readableWidth(_ width: CGFloat = 640) -> some View {

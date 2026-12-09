@@ -116,6 +116,7 @@ struct CodeField: View {
 
     var body: some View {
         TextField("mfa.code", text: $code)
+            .accessibilityLabel(Text("mfa.code.label"))
             .textContentType(.oneTimeCode)
             .keyboardType(.numberPad)
             .font(.title2.monospacedDigit())

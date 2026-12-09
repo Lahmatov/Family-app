@@ -87,6 +87,7 @@ struct FamilyView: View {
     @State private var showInvite = false
     @State private var action = AsyncAction()
     @State private var notice: LocalizedStringKey?
+    @State private var removing: MemberProfile?
 
     private var membership: Membership? { model.currentMembership }
     private var isAdmin: Bool { membership?.role == .admin }
@@ -134,10 +135,7 @@ struct FamilyView: View {
                         }
                         .swipeActions {
                             if isAdmin && member.userId != model.userId {
-                                Button("family.member.remove", role: .destructive) {
-                                    request { try await model.services.family.requestRemoval(
-                                        familyId: $0, userId: member.userId) }
-                                }
+                                Button("family.member.remove", role: .destructive) { removing = member }
                             }
                         }
                         .contextMenu {
@@ -200,6 +198,15 @@ struct FamilyView: View {
                 }
             }
             .navigationTitle(membership?.family.name ?? "")
+            .confirmationDialog(
+                Text("family.member.remove.confirm \(removing?.displayName ?? "")"),
+                isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
+                titleVisibility: .visible, presenting: removing
+            ) { member in
+                Button("family.member.remove", role: .destructive) {
+                    request { try await model.services.family.requestRemoval(familyId: $0, userId: member.userId) }
+                }
+            } message: { _ in Text("family.member.remove.message") }
             .toolbar {
                 if isAdmin {
                     Button { showInvite = true } label: { Image(systemName: "person.badge.plus") }
@@ -250,6 +257,7 @@ private struct ApprovalRow: View {
     let members: [MemberProfile]
     let currentUserId: UUID?
     let decide: (Bool) -> Void
+    @State private var confirmDeleteFamily = false
 
     private func name(_ id: String?) -> String {
         guard let id, let uuid = UUID(uuidString: id) else { return "" }
@@ -273,7 +281,14 @@ private struct ApprovalRow: View {
                 .foregroundStyle(.secondary)
             if request.requestedBy != currentUserId {
                 HStack {
-                    Button("approvals.approve") { decide(true) }.buttonStyle(.borderedProminent)
+                    Button("approvals.approve") {
+                        if request.action == .deleteFamily { confirmDeleteFamily = true } else { decide(true) }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .confirmationDialog("approvals.deleteFamily.confirm", isPresented: $confirmDeleteFamily,
+                                        titleVisibility: .visible) {
+                        Button("approvals.deleteFamily.action", role: .destructive) { decide(true) }
+                    } message: { Text("approvals.deleteFamily.message") }
                     Button("approvals.reject", role: .destructive) { decide(false) }.buttonStyle(.bordered)
                 }
             } else {
