@@ -33,7 +33,6 @@ private struct BudgetContentView: View {
                     MonthSwitcher(model: model)
                     if let overall = model.overall {
                         OverviewCard(status: overall, income: model.income)
-                            .accessibilityElement(children: .combine)
                     }
                 }
                 let categoryStatuses = model.statuses.dropFirst()
