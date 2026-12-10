@@ -1,0 +1,17 @@
+version: 2
+updates:
+  # Actions are pinned to commit SHAs; Dependabot keeps the SHA and the version comment current.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  # FamilyCore (swift-crypto) and ios/Package.swift (the Linux build of the app's services). The app itself
+  # declares the same packages in ios/project.yml (XcodeGen), which Dependabot cannot read: keep both in step.
+  - package-ecosystem: swift
+    directory: /FamilyCore
+    schedule:
+      interval: weekly
+  - package-ecosystem: swift
+    directory: /ios
+    schedule:
+      interval: weekly

@@ -1,0 +1,42 @@
+name: Backend (DB + RLS)
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pgtap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Postgres 16 + pgTAP
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q postgresql-16 postgresql-16-pgtap libtap-parser-sourcehandler-pgtap-perl
+          sudo systemctl stop postgresql || true
+      - name: Migrations + pgTAP tests (RLS, roles, MFA, tampering)
+        run: PG_BIN=/usr/lib/postgresql/16/bin ./scripts/db-test.sh
+
+  # The app's Live services (ios/FamilyApp/Services, built for Linux by ios/Package.swift) against a real
+  # local stack: catches renamed columns, missing grants and decoding mismatches before they reach a phone.
+  live-services:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Start local Supabase (migrations applied)
+        run: npx -y supabase@3.6.0 start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,supavisor,postgres-meta
+      - name: Integration tests
+        run: |
+          eval "$(npx -y supabase@3.6.0 status -o env | grep -E '^(API_URL|ANON_KEY|SERVICE_ROLE_KEY)=')"
+          docker run --rm --network host -v "$PWD:/repo" -w /repo/ios \
+            -e SUPABASE_URL="$API_URL" -e SUPABASE_ANON_KEY="$ANON_KEY" -e SUPABASE_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY" \
+            swift:6.1-noble swift test
