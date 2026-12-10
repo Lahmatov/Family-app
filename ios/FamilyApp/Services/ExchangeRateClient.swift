@@ -1,4 +1,7 @@
 import FamilyCore
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 import Foundation
 
 /// Fetches the ECB reference rate to prefill the form; the person can always type another rate.
